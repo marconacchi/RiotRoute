@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrati — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+    <h1>Entra nella scena.</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn">Registrati</button>
+    </form>
+
+    <p class="auth-link">Hai già un account? <a href="{% url 'users:login' %}">Login</a></p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user.username }} — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="profile-container">
+
+    <!-- Header profilo -->
+    <div class="profile-header">
+        <h1>{{ user.username }}</h1>
+        {% if user.profile.city %}
+            <p class="place-city">{{ user.profile.city }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Badge -->
+    {% if user.badges.all %}
+        <div class="badge-section">
+            {% for user_badge in user.badges.all %}
+                <div class="badge-item badge-{{ user_badge.badge.name }}">
+                    <span class="badge-name">{{ user_badge.badge.get_name_display }}</span>
+                    <span class="badge-desc">{{ user_badge.badge.description }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Statistiche -->
+    <div class="profile-stats">
+        <div class="stat">
+            <span class="stat-number">{{ user.reviews.count }}</span>
+            <span class="stat-label">Recensioni</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">{{ user.places_added.count }}</span>
+            <span class="stat-label">Luoghi segnalati</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">{{ user.organized_events.count }}</span>
+            <span class="stat-label">Eventi organizzati</span>
+        </div>
+    </div>
+
+    <!-- Bio e link -->
+    {% if user.profile.bio or user.profile.link_1 %}
+        <div class="detail-section" style="margin-top: 2rem;">
+            <h2>Bio</h2>
+            {% if user.profile.bio %}
+                <p>{{ user.profile.bio }}</p>
+            {% endif %}
+            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                {% if user.profile.link_1 %}
+                    <a href="{{ user.profile.link_1 }}" target="_blank" class="profile-link">→ {{ user.profile.link_1 }}</a>
+                {% endif %}
+                {% if user.profile.link_2 %}
+                    <a href="{{ user.profile.link_2 }}" target="_blank" class="profile-link">→ {{ user.profile.link_2 }}</a>
+                {% endif %}
+                {% if user.profile.link_3 %}
+                    <a href="{{ user.profile.link_3 }}" target="_blank" class="profile-link">→ {{ user.profile.link_3 }}</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Recensioni scritte -->
+    {% if user.reviews.all %}
+        <div class="detail-section" style="margin-top: 2rem;">
+            <h2>Recensioni scritte</h2>
+            {% for review in user.reviews.all %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <a href="{% url 'places:place_detail' review.place.pk %}" class="review-author">
+                            {{ review.place.name }}
+                        </a>
+                        <span class="review-rating">{{ review.rating }}/6 ⛓</span>
+                        <span class="review-date">{{ review.created_at|date:"d M Y" }}</span>
+                    </div>
+                    {% if review.text %}
+                        <p class="review-text">{{ review.text }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Luoghi segnalati -->
+    {% if user.places_added.all %}
+        <div class="detail-section" style="margin-top: 2rem;">
+            <h2>Luoghi segnalati</h2>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                {% for place in user.places_added.all %}
+                    <div class="review-card">
+                        <div class="review-header">
+                            {% if place.approved %}
+                                <a href="{% url 'places:place_detail' place.pk %}" class="review-author">
+                                    {{ place.name }}
+                                </a>
+                                <span class="tag">Approvato</span>
+                            {% else %}
+                                <span class="review-author" style="color: var(--text-muted);">{{ place.name }}</span>
+                                <span class="tag" style="border-color: var(--grey); color: var(--text-muted);">In attesa</span>
+                            {% endif %}
+                            <span class="review-date">{{ place.city }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Form modifica profilo -->
+    <div class="detail-section" style="margin-top: 2rem;">
+        <h2>Modifica profilo</h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn">Salva</button>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

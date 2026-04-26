@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Luoghi — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Luoghi underground</h1>
+    <p class="subtitle">Sale prove, centri sociali, scantinati. Roba vera.</p>
+</div>
+
+<!-- Filtri -->
+<form method="GET" class="filter-form">
+    <input
+        type="text"
+        name="city"
+        placeholder="Città..."
+        value="{{ selected_city }}"
+        class="input-field"
+    >
+    <select name="type" class="input-field">
+        <option value="">Tutti i tipi</option>
+        {% for value, label in place_types %}
+            <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn">Filtra</button>
+    <a href="{% url 'places:place_list' %}" class="btn btn-ghost">Reset</a>
+</form>
+
+<!-- Lista luoghi -->
+{% if places %}
+    <div class="place-grid">
+        {% for place in places %}
+            <a href="{% url 'places:place_detail' place.pk %}" class="place-card">
+
+                <div class="place-card-header">
+                    <span class="place-type-badge">{{ place.get_place_type_display }}</span>
+                    {% if place.is_chain_breaker %}
+                        <span class="chain-breaker-badge">⛓ CHAIN BREAKER</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="place-name">{{ place.name }}</h2>
+                <p class="place-city">{{ place.city }}</p>
+
+                {% if place.description %}
+                    <p class="place-description">{{ place.description|truncatewords:20 }}</p>
+                {% endif %}
+
+                <div class="place-footer">
+                    <span class="rating">
+                        {% if place.average_rating %}
+                            {{ place.average_rating|floatformat:1 }} / 6 ⛓
+                        {% else %}
+                            Nessun voto ancora
+                        {% endif %}
+                    </span>
+                    <span class="place-tags">
+                        {% for tag in place.tags.all %}
+                            {% if tag.approved %}
+                                <span class="tag">{{ tag.name }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
+
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Nessun posto trovato. La scena è ancora sotterranea.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

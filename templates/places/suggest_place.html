@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Segnala un posto — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="profile-container">
+    <h1>Segnala un posto</h1>
+    <p class="subtitle">Conosci un posto che non c'è ancora sulla mappa? Aggiungilo.</p>
+    <br>
+
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="field-help">{{ field.help_text }}</span>
+                {% endif %}
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn">Segnala</button>
+        <a href="{% url 'places:place_list' %}" class="btn btn-ghost" style="margin-left: 0.5rem;">Annulla</a>
+    </form>
+</div>
+
+{% endblock %}

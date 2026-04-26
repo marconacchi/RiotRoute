@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestisci richieste — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="detail-header">
+    <a href="{% url 'events:event_detail' event.pk %}" class="back-link">← Torna all'evento</a>
+    <h1>{{ event.title }}</h1>
+    <p class="subtitle">Gestisci chi entra.</p>
+</div>
+
+{% if requests %}
+    <div class="reviews-section">
+        {% for req in requests %}
+            <div class="review-card">
+                <div class="review-header">
+                    <span class="review-author">{{ req.user.username }}</span>
+                    <span class="review-rating">
+                        {% if req.status == 'pending' %}
+                            In attesa
+                        {% elif req.status == 'accepted' %}
+                            <span style="color: var(--accent);">✓ Accettato</span>
+                        {% elif req.status == 'rejected' %}
+                            <span style="color: var(--danger);">✗ Rifiutato</span>
+                        {% endif %}
+                    </span>
+                    <span class="review-date">{{ req.created_at|date:"d M Y" }}</span>
+                </div>
+
+                {% if req.message %}
+                    <p class="review-text">{{ req.message }}</p>
+                {% endif %}
+
+                {% if req.status == 'pending' %}
+                    <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+                        <a href="{% url 'events:accept_request' req.pk %}" class="btn">✓ Accetta</a>
+                        <a href="{% url 'events:reject_request' req.pk %}" class="btn btn-ghost">✗ Rifiuta</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Nessuna richiesta ancora. Condividi l'evento.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

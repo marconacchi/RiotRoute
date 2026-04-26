@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ place.name }} — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="detail-header">
+    <a href="{% url 'places:place_list' %}" class="back-link">← Torna ai luoghi</a>
+
+    <div class="detail-title-row">
+        <h1>{{ place.name }}</h1>
+        {% if place.is_chain_breaker %}
+            <span class="chain-breaker-badge big">⛓ CHAIN BREAKER</span>
+        {% endif %}
+    </div>
+
+    <p class="place-type-badge">{{ place.get_place_type_display }}</p>
+    <p class="place-city">{{ place.city }}{% if place.address %} — {{ place.address }}{% endif %}</p>
+</div>
+
+<!-- Info -->
+<div class="detail-body">
+
+    {% if place.description %}
+        <div class="detail-section">
+            <h2>Il posto</h2>
+            <p>{{ place.description }}</p>
+        </div>
+    {% endif %}
+
+    {% if place.contact %}
+        <div class="detail-section">
+            <h2>Contatto</h2>
+            <p>{{ place.contact }}</p>
+        </div>
+    {% endif %}
+
+    <!-- Tag -->
+    {% if place.tags.all %}
+        <div class="detail-section">
+            <h2>Vibe</h2>
+            <div class="tag-list">
+                {% for tag in place.tags.all %}
+                    {% if tag.approved %}
+                        <span class="tag">{{ tag.name }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Rating -->
+    <div class="detail-section rating-section">
+        <h2>Valutazione</h2>
+        <div class="big-rating">
+            {{ place.average_rating|floatformat:1 }} <span>/ 6 ⛓</span>
+        </div>
+        <p>{{ reviews.count }} recension{% if reviews.count == 1 %}e{% else %}i{% endif %}</p>
+    </div>
+
+</div>
+
+<!-- Form recensione -->
+{% if user.is_authenticated %}
+    {% if not user_has_reviewed %}
+        <div class="review-form-section">
+            <h2>Lascia la tua recensione</h2>
+            <form method="POST" action="{% url 'places:add_review' place.pk %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Voto (catene spezzate)</label>
+                    <div class="rating-choices">
+                        {% for radio in form.rating %}
+                            <label class="rating-option">
+                                {{ radio.tag }} {{ radio.choice_label }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.text.id_for_label }}">La tua recensione</label>
+                    {{ form.text }}
+                </div>
+                <button type="submit" class="btn">Pubblica</button>
+            </form>
+        </div>
+    {% else %}
+        <p class="already-reviewed">Hai già recensito questo posto.</p>
+    {% endif %}
+{% else %}
+    <p class="login-prompt">
+        <a href="{% url 'users:login' %}">Fai login</a> per lasciare una recensione.
+    </p>
+{% endif %}
+
+<!-- Recensioni -->
+{% if reviews %}
+    <div class="reviews-section">
+        <h2>Recensioni</h2>
+        {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <span class="review-author">{{ review.author.username }}</span>
+                    <span class="review-rating">{{ review.rating }}/6 ⛓</span>
+                    <span class="review-date">{{ review.created_at|date:"d M Y" }}</span>
+                </div>
+                {% if review.text %}
+                    <p class="review-text">{{ review.text }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}

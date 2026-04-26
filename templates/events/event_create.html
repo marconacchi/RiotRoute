@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Crea evento — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="profile-container">
+    <h1>Organizza qualcosa.</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="field-help">{{ field.help_text }}</span>
+                {% endif %}
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn">Crea evento</button>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}404 — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="error-page">
+    <div class="error-code">404</div>
+    <h1 class="error-title">Questa strada non esiste.</h1>
+    <p class="error-subtitle">
+        Il posto che cerchi non è sulla mappa. <br>
+        Forse è davvero underground.
+    </p>
+    <div class="error-actions">
+        <a href="/" class="btn">Torna alla mappa</a>
+        <a href="{% url 'events:event_list' %}" class="btn btn-ghost">Guarda le feste</a>
+    </div>
+</div>
+
+{% endblock %}

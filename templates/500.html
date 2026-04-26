@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}500 — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="error-page">
+    <div class="error-code">500</div>
+    <h1 class="error-title">Qualcosa è esploso.</h1>
+    <p class="error-subtitle">
+        Errore del server. Non è colpa tua. <br>
+        Riprova tra poco.
+    </p>
+    <div class="error-actions">
+        <a href="/" class="btn">Torna alla mappa</a>
+    </div>
+</div>
+
+{% endblock %}

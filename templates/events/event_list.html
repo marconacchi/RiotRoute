@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Feste — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Feste private</h1>
+    <p class="subtitle">Solo su invito. Solo per chi merita.</p>
+</div>
+
+<div class="header-actions">
+    <form method="GET" class="filter-form">
+        <input type="text" name="city" placeholder="Città..." value="{{ selected_city }}" class="input-field">
+        <button type="submit" class="btn">Filtra</button>
+        <a href="{% url 'events:event_list' %}" class="btn btn-ghost">Reset</a>
+    </form>
+    {% if user.is_authenticated %}
+        <a href="{% url 'events:event_create' %}" class="btn">+ Crea evento</a>
+    {% endif %}
+</div>
+
+{% if events %}
+    <div class="place-grid">
+        {% for event in events %}
+            <a href="{% url 'events:event_detail' event.pk %}" class="place-card">
+
+                <div class="place-card-header">
+                    <span class="place-type-badge">{{ event.city }}</span>
+                    {% if event.is_full %}
+                        <span class="chain-breaker-badge">COMPLETO</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="place-name">{{ event.title }}</h2>
+                <p class="place-city">{{ event.date|date:"d M Y — H:i" }}</p>
+
+                {% if event.description %}
+                    <p class="place-description">{{ event.description|truncatewords:20 }}</p>
+                {% endif %}
+
+                <div class="place-footer">
+                    <span class="rating">
+                        {{ event.accepted_count }}
+                        {% if event.max_participants %}/ {{ event.max_participants }}{% endif %}
+                        partecipanti
+                    </span>
+                    {% if event.contribution %}
+                        <span class="tag">{{ event.contribution }}</span>
+                    {% endif %}
+                </div>
+
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Nessun evento in programma. Organizzane uno.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

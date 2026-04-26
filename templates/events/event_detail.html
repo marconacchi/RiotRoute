@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} — RiotRoute{% endblock %}
+
+{% block content %}
+
+<div class="detail-header">
+    <a href="{% url 'events:event_list' %}" class="back-link">← Torna agli eventi</a>
+
+    <div class="detail-title-row">
+        <h1>{{ event.title }}</h1>
+        {% if event.is_full %}
+            <span class="chain-breaker-badge big">COMPLETO</span>
+        {% endif %}
+    </div>
+
+    <p class="place-city">{{ event.date|date:"d M Y — H:i" }} — {{ event.city }}</p>
+    <p class="place-city">Organizzato da <strong>{{ event.organizer.username }}</strong></p>
+</div>
+
+<div class="detail-body">
+
+    {% if event.description %}
+        <div class="detail-section">
+            <h2>Di cosa si tratta</h2>
+            <p>{{ event.description }}</p>
+        </div>
+    {% endif %}
+
+    {% if event.requirements %}
+        <div class="detail-section">
+            <h2>Requisiti</h2>
+            <p>{{ event.requirements }}</p>
+        </div>
+    {% endif %}
+
+    {% if event.contribution %}
+        <div class="detail-section">
+            <h2>Contributo</h2>
+            <p>{{ event.contribution }}</p>
+        </div>
+    {% endif %}
+
+    {% if event.max_participants %}
+        <div class="detail-section">
+            <h2>Partecipanti</h2>
+            <p>{{ event.accepted_count }} / {{ event.max_participants }}</p>
+        </div>
+    {% endif %}
+
+    <!-- Indirizzo: visibile solo agli accettati -->
+    <div class="detail-section">
+        <h2>Indirizzo</h2>
+        {% if show_address %}
+            <p class="address-revealed">{{ event.address }}</p>
+        {% else %}
+            <p class="address-hidden">⛓ Indirizzo rivelato solo dopo accettazione.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Azioni in base allo stato dell'utente -->
+{% if user.is_authenticated %}
+
+    {% if is_organizer %}
+        <div class="review-form-section">
+            <h2>Sei l'organizzatore</h2>
+            <a href="{% url 'events:manage_requests' event.pk %}" class="btn">
+                Gestisci richieste ({{ event.requests.count }})
+            </a>
+        </div>
+
+    {% elif user_request %}
+        <div class="review-form-section">
+            <h2>La tua richiesta</h2>
+            {% if user_request.status == 'pending' %}
+                <p class="already-reviewed">Richiesta inviata — in attesa di risposta.</p>
+            {% elif user_request.status == 'accepted' %}
+                <p style="color: var(--accent);">✓ Sei dentro. L'indirizzo è qui sopra.</p>
+            {% elif user_request.status == 'rejected' %}
+                <p style="color: var(--danger);">Richiesta rifiutata.</p>
+            {% endif %}
+        </div>
+
+    {% elif can_request %}
+        <div class="review-form-section">
+            <h2>Vuoi partecipare?</h2>
+            <form method="POST" action="{% url 'events:request_participation' event.pk %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                    {{ form.message }}
+                </div>
+                <button type="submit" class="btn">Invia richiesta</button>
+            </form>
+        </div>
+    {% endif %}
+
+{% else %}
+    <p class="login-prompt">
+        <a href="{% url 'users:login' %}">Fai login</a> per richiedere di partecipare.
+    </p>
+{% endif %}
+
+{% endblock %}

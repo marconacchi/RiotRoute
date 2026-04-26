@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}RiotRoute — La mappa underground{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="hero">
+    <h1 class="hero-title">RIOT<span>ROUTE</span></h1>
+    <p class="hero-subtitle">La mappa underground per chi è stufo della solita vita.</p>
+
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <span class="hero-stat-number">{{ total_places }}</span>
+            <span class="hero-stat-label">Luoghi</span>
+        </div>
+        <div class="hero-stat">
+            <span class="hero-stat-number">{{ total_cities }}</span>
+            <span class="hero-stat-label">Città</span>
+        </div>
+    </div>
+
+    <div class="hero-actions">
+        <a href="{% url 'places:place_list' %}" class="btn">Esplora i luoghi</a>
+        <a href="{% url 'events:event_list' %}" class="btn btn-ghost">Feste in programma</a>
+    </div>
+</div>
+
+<!-- Mappa -->
+<div class="section">
+    <div class="section-header">
+        <h2>MAPPA UNDERGROUND</h2>
+        <p class="subtitle">I posti sulla mappa. Cliccaci sopra.</p>
+    </div>
+    <div id="map"></div>
+</div>
+
+<!-- Luogo del giorno -->
+{% if place_of_the_day %}
+<div class="section">
+    <div class="section-header">
+        <h2>LUOGO DEL GIORNO</h2>
+        <p class="subtitle">Il posto con il rating più alto in questo momento.</p>
+    </div>
+    <a href="{% url 'places:place_detail' place_of_the_day.pk %}" class="place-of-day">
+        <div class="pod-left">
+            {% if place_of_the_day.is_chain_breaker %}
+                <span class="chain-breaker-badge">⛓ CHAIN BREAKER</span>
+            {% endif %}
+            <h3 class="pod-name">{{ place_of_the_day.name }}</h3>
+            <p class="pod-city">{{ place_of_the_day.city }} — {{ place_of_the_day.get_place_type_display }}</p>
+            {% if place_of_the_day.description %}
+                <p class="pod-description">{{ place_of_the_day.description|truncatewords:30 }}</p>
+            {% endif %}
+            <div class="pod-tags">
+                {% for tag in place_of_the_day.tags.all %}
+                    {% if tag.approved %}
+                        <span class="tag">{{ tag.name }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        <div class="pod-right">
+            <div class="pod-rating">{{ place_of_the_day.average_rating|floatformat:1 }}</div>
+            <div class="pod-rating-label">/ 6 ⛓</div>
+            <div class="pod-reviews">{{ place_of_the_day.reviews.count }} recensioni</div>
+        </div>
+    </a>
+</div>
+{% endif %}
+
+<!-- Playlist Spotify -->
+<div class="section">
+    <div class="section-header">
+        <h2>RIOTROUTE PLAYLIST</h2>
+        <p class="subtitle">La colonna sonora della scena.</p>
+    </div>
+    <div class="spotify-container">
+        <iframe
+            src="https://open.spotify.com/embed/playlist/37i9dQZF1DXbITWG1ZJKYt?utm_source=generator&theme=0"
+            width="100%"
+            height="352"
+            frameBorder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+        </iframe>
+        <p class="spotify-note">
+            Sostituisci questo link con la tua playlist — modifica <code>home.html</code> e incolla il tuo ID Spotify.
+        </p>
+    </div>
+</div>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const places = JSON.parse('{{ map_places|escapejs }}');
+
+    const map = L.map('map', {
+        center: [41.9, 12.5],
+        zoom: 6,
+        zoomControl: true,
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap © CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+    }).addTo(map);
+
+    const defaultIcon = L.divIcon({
+        className: 'custom-marker',
+        html: '<div class="marker-dot"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+    });
+
+    const chainBreakerIcon = L.divIcon({
+        className: 'custom-marker',
+        html: '<div class="marker-dot chain-breaker-dot"></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+    });
+
+    places.forEach(place => {
+        const icon = place.chain_breaker ? chainBreakerIcon : defaultIcon;
+        L.marker([place.lat, place.lng], { icon })
+            .addTo(map)
+            .bindPopup(`
+                <div class="map-popup">
+                    <strong>${place.name}</strong>
+                    <span>${place.city} — ${place.type}</span>
+                    <span style="color:#ff6a00">${place.rating}/6 ⛓</span>
+                    <a href="${place.url}">Vai al posto →</a>
+                </div>
+            `);
+    });
+</script>
+
+{% endblock %}
